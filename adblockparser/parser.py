@@ -123,35 +123,13 @@ class AdblockRule(object):
         What to do if rule is matched is up to developer. Most likely
         ``.is_exception`` attribute should be taken in account.
         """
-        options = options or {}
-        for optname in self.options:
-            if optname == 'match-case':  # TODO
-                continue
-
-            if optname not in options:
-                raise ValueError("Rule requires option %s" % optname)
-
-            if optname == 'domain':
-                if not self._domain_matches(options['domain']):
-                    return False
-                continue
-
-            if options[optname] != self.options[optname]:
-                return False
-
-        return self._url_matches(url)
+        pass
 
     def _domain_matches(self, domain):
-        domain_rules = self.options['domain']
-        for domain in _domain_variants(domain):
-            if domain in domain_rules:
-                return domain_rules[domain]
-        return not any(domain_rules.values())
+        pass
 
     def _url_matches(self, url):
-        if self.regex_re is None:
-            self.regex_re = re.compile(self.regex)
-        return bool(self.regex_re.search(url))
+        pass
 
     def matching_supported(self, options=None):
         """
@@ -183,95 +161,30 @@ class AdblockRule(object):
         False
 
         """
-        if self.is_comment:
-            return False
-
-        if self.is_html_rule:  # HTML rules are not supported yet
-            return False
-
-        options = options or {}
-        keys = set(options.keys())
-        if not keys.issuperset(self._options_keys):
-            # some of the required options are not given
-            return False
-
-        return True
+        pass
 
     @classmethod
     def _split_options(cls, options_text):
-        return cls.OPTIONS_SPLIT_RE.split(options_text)
+        pass
 
     @classmethod
     def _parse_domain_option(cls, text):
-        domains = text[len('domain='):]
-        parts = domains.replace(',', '|').split('|')
-        return dict(cls._parse_option_negation(p) for p in parts)
+        pass
 
     @classmethod
     def _parse_option_negation(cls, text):
-        return (text.lstrip('~'), not text.startswith('~'))
+        pass
 
     @classmethod
     def _parse_option(cls, text):
-        if text.startswith("domain="):
-            return ("domain", cls._parse_domain_option(text))
-        return cls._parse_option_negation(text)
+        pass
 
     @classmethod
     def rule_to_regex(cls, rule):
         """
         Convert AdBlock rule to a regular expression.
         """
-        if not rule:
-            return rule
-
-        # Check if the rule isn't already regexp
-        if rule.startswith('/') and rule.endswith('/'):
-            if len(rule) > 1:
-                rule = rule[1:-1]
-            else:
-                raise AdblockParsingError('Invalid rule')
-            return rule
-
-        # escape special regex characters
-        rule = re.sub(r"([.$+?{}()\[\]\\])", r"\\\1", rule)
-
-        # XXX: the resulting regex must use non-capturing groups (?:
-        # for performance reasons; also, there is a limit on number
-        # of capturing groups, no using them would prevent building
-        # a single regex out of several rules.
-
-        # Separator character ^ matches anything but a letter, a digit, or
-        # one of the following: _ - . %. The end of the address is also
-        # accepted as separator.
-        rule = rule.replace("^", "(?:[^\w\d_\-.%]|$)")
-
-        # * symbol
-        rule = rule.replace("*", ".*")
-
-        # | in the end means the end of the address
-        if rule[-1] == '|':
-            rule = rule[:-1] + '$'
-
-        # || in the beginning means beginning of the domain name
-        if rule[:2] == '||':
-            # XXX: it is better to use urlparse for such things,
-            # but urlparse doesn't give us a single regex.
-            # Regex is based on http://tools.ietf.org/html/rfc3986#appendix-B
-            if len(rule) > 2:
-                #          |            | complete part     |
-                #          |  scheme    | of the domain     |
-                rule = r"^(?:[^:/?#]+:)?(?://(?:[^/?#]*\.)?)?" + rule[2:]
-
-        elif rule[0] == '|':
-            # | in the beginning means start of the address
-            rule = '^' + rule[1:]
-
-        # other | symbols should be escaped
-        # we have "|$" in our regexp - do not touch it
-        rule = re.sub("(\|)[^$]", r"\|", rule)
-
-        return rule
+        pass
 
     def __repr__(self):
         return "AdblockRule(%r)" % self.raw_rule_text
@@ -340,28 +253,13 @@ class AdblockRules(object):
 
     def should_block(self, url, options=None):
         # TODO: group rules with similar options and match them in bigger steps
-        options = options or {}
-        if self._is_whitelisted(url, options):
-            return False
-        if self._is_blacklisted(url, options):
-            return True
-        return False
+        pass
 
     def _is_whitelisted(self, url, options):
-        return self._matches(
-            url, options,
-            self.whitelist_re,
-            self.whitelist_require_domain,
-            self.whitelist_with_options
-        )
+        pass
 
     def _is_blacklisted(self, url, options):
-        return self._matches(
-            url, options,
-            self.blacklist_re,
-            self.blacklist_require_domain,
-            self.blacklist_with_options
-        )
+        pass
 
     def _matches(self, url, options,
                  general_re, domain_required_rules, rules_with_options):
@@ -377,41 +275,19 @@ class AdblockRules(object):
          ``rules_with_options`` is a list of AdblockRule instances that
         don't require any domain, but have other options.
         """
-        if general_re and general_re.search(url):
-            return True
-
-        rules = []
-        if 'domain' in options and domain_required_rules:
-            src_domain = options['domain']
-            for domain in _domain_variants(src_domain):
-                if domain in domain_required_rules:
-                    rules.extend(domain_required_rules[domain])
-
-        rules.extend(rules_with_options)
-
-        if self.skip_unsupported_rules:
-            rules = [rule for rule in rules if rule.matching_supported(options)]
-
-        return any(rule.match_url(url, options) for rule in rules)
+        pass
 
     @classmethod
     def _split_bw(cls, rules):
-        return split_data(rules, lambda r: not r.is_exception)
+        pass
 
     @classmethod
     def _split_bw_domain(cls, rules):
-        blacklist, whitelist = cls._split_bw(rules)
-        return cls._domain_index(blacklist), cls._domain_index(whitelist)
+        pass
 
     @classmethod
     def _domain_index(cls, rules):
-        result = defaultdict(list)
-        for rule in rules:
-            domains = rule.options.get('domain', {})
-            for domain, required in domains.items():
-                if required:
-                    result[domain].append(rule)
-        return dict(result)
+        pass
 
 
 def _domain_variants(domain):
@@ -423,12 +299,7 @@ def _domain_variants(domain):
     >>> list(_domain_variants("localhost"))
     ['localhost']
     """
-    parts = domain.split('.')
-    if len(parts) == 1:
-        yield parts[0]
-    else:
-        for i in range(len(parts), 1, -1):
-            yield ".".join(parts[-i:])
+    pass
 
 
 def _combined_regex(regexes, flags=re.IGNORECASE, use_re2=False, max_mem=None):
@@ -443,22 +314,8 @@ def _combined_regex(regexes, flags=re.IGNORECASE, use_re2=False, max_mem=None):
     * in case of "DFA out of memory" errors use ``max_mem`` argument
       to increase the amount of memory re2 is allowed to use.
     """
-    joined_regexes = "|".join(r for r in regexes if r)
-    if not joined_regexes:
-        return None
-
-    if use_re2:
-        import re2
-        return re2.compile(joined_regexes, flags=flags, max_mem=max_mem)
-    return re.compile(joined_regexes, flags=flags)
+    pass
 
 
 def _is_re2_supported():
-    try:
-        import re2
-    except ImportError:
-        return False
-
-    # re2.match doesn't work in re2 v0.2.20 installed from pypi
-    # (it always returns None).
-    return re2.match('foo', 'foo') is not None
+    pass
